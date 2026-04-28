@@ -61,10 +61,4 @@ def generate(
     :param options:   Schema generation options as defined by :class:`Option` enum values. Specify multiple values like
                       this: ``Option.INT_32 | Option.FLOAT_32``.
     """
-    schema_dict = schema(py_type, namespace=namespace, options=options)
-    json_options = 0
-    for opt in JSON_OPTIONS:
-        if opt in options:
-            json_options |= opt.value
-    schema_json = orjson.dumps(schema_dict, option=json_options)
-    return schema_json
+    pass

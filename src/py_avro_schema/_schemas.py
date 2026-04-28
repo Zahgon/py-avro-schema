@@ -177,9 +177,7 @@ _AVRO_NAME_PATTERN = re.compile(r"^[A-Za-z]([A-Za-z0-9_])*$")
 
 def validate_name(value: str) -> str:
     """Validate (and return) whether a given string is a valid Avro name"""
-    if not re.match(_AVRO_NAME_PATTERN, value):
-        raise ValueError(f"'{value}' is not a valid Avro name")
-    return value
+    pass
 
 
 class Schema(abc.ABC):
@@ -213,19 +211,12 @@ class Schema(abc.ABC):
     @property
     def namespace_override(self) -> Optional[str]:
         """Manually set namespace, if any"""
-        return self._namespace
+        pass
 
     @property
     def namespace(self) -> Optional[str]:
         """The namespace, taking into account auto-namespace options and any override"""
-        if self._namespace is None and Option.NO_AUTO_NAMESPACE not in self.options:
-            module = inspect.getmodule(self.py_type)
-            if module and module.__name__ != "builtin":
-                if Option.AUTO_NAMESPACE_MODULE in self.options:
-                    return module.__name__
-                else:
-                    return module.__name__.split(".", 1)[0]  # top-level package
-        return self._namespace  # The override
+        pass
 
     @abc.abstractmethod
     def data(self, names: NamesType) -> JSONType:
@@ -264,10 +255,7 @@ class PrimitiveSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return any(
-            _is_class(py_type, type_, include_subclasses=include_subclasses)
-            for type_, include_subclasses, _ in cls.primitive_types
-        )
+        pass
 
     def data(self, names: NamesType) -> JSONStr:
         """Return the schema data"""
@@ -292,13 +280,7 @@ class StrSubclassSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type[str]) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return (
-            inspect.isclass(py_type)
-            and issubclass(py_type, str)
-            and py_type is not str
-            # Enums are always modelled as enum schemas, even when subclassing str
-            and not issubclass(py_type, enum.Enum)
-        )
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -336,8 +318,7 @@ class LiteralSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type[Any]) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        return get_origin(py_type) is Literal
+        pass
 
     def data(self, names: NamesType) -> JSONType:
         """Return the schema data"""
@@ -350,7 +331,7 @@ class DictAsJSONSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_dict_str_any(py_type) or _is_list_dict_str_any(py_type)
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -371,7 +352,7 @@ class UUIDSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_class(py_type, uuid.UUID)
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -397,7 +378,7 @@ class DateSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_class(py_type, datetime.date) and not _is_class(py_type, datetime.datetime)
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -414,7 +395,7 @@ class TimeSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_class(py_type, datetime.time)
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -439,7 +420,7 @@ class DateTimeSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_class(py_type, datetime.datetime)
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -459,7 +440,7 @@ class TimeDeltaSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_class(py_type, datetime.timedelta)
+        pass
 
     def data(self, names: NamesType) -> JSONObj:
         """Return the schema data"""
@@ -484,7 +465,7 @@ class ForwardSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return isinstance(py_type, (str, ForwardRef))
+        pass
 
     def data(self, names: NamesType) -> JSONStr:
         """Return the schema data"""
@@ -509,11 +490,7 @@ class DecimalSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        # Here we are greedy: we catch any decimal.Decimal. However, data() might fail if the annotation is not correct.
-        return (
-            _is_class(py_type, decimal.Decimal)  # Using DecimalMeta
-            or get_origin(py_type) is decimal.Decimal  # Deprecated: DecimalType
-        )
+        pass
 
     @classmethod
     def _decimal_meta(cls, py_type: Type) -> py_avro_schema._typing.DecimalMeta:
@@ -591,9 +568,7 @@ class SequenceSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        origin = get_origin(py_type)
-        return _is_class(origin, collections.abc.Sequence)
+        pass
 
     def __init__(
         self,
@@ -634,11 +609,7 @@ class DictSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        origin = get_origin(py_type)
-        args = get_args(py_type)
-        # TODO: should we return false if args does not have 2 items?
-        return _is_class(origin, collections.abc.Mapping) and args[1] != Any  # dict values must be strongly typed
+        pass
 
     def __init__(
         self,
@@ -674,15 +645,7 @@ class UnionSchema(Schema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        origin = get_origin(py_type)
-
-        # Support for `X | Y` syntax available in Python 3.10+
-        # equivalent to `typing.Union[X, Y]`
-        union_type = getattr(types, "UnionType", None)
-        if union_type:
-            return origin == Union or origin == union_type
-        return origin == Union
+        pass
 
     def __init__(self, py_type: Type[Union[Any]], namespace: Optional[str] = None, options: Option = Option(0)):
         """
@@ -711,17 +674,7 @@ class UnionSchema(Schema):
 
     def sort_item_schemas(self, default_value: Any) -> None:
         """Re-order the union's schemas such that the first item corresponds with a record field's default value"""
-        default_index = -1
-        for i, item_schema in enumerate(self.item_schemas):
-            try:
-                typeguard.check_type(default_value, item_schema.py_type)
-                default_index = i
-                break
-            except typeguard.TypeCheckError:
-                continue
-        if default_index > 0:
-            default_item_schema = self.item_schemas.pop(default_index)
-            self.item_schemas.insert(0, default_item_schema)
+        pass
 
     def make_default(self, py_default: Any) -> JSONType:
         """Return an Avro schema compliant default value for a given Python value"""
@@ -754,20 +707,17 @@ class NamedSchema(Schema):
     @property
     def name(self):
         """Return the schema name"""
-        return self._name
+        pass
 
     @name.setter
     def name(self, value: str):
         """Validate and set the schema name"""
-        self._name = validate_name(value)
+        pass
 
     @property
     def fullname(self):
         """The schema's full name including the namespace if set"""
-        if self.namespace:
-            return ".".join((self.namespace, self.name))
-        else:
-            return self.name
+        pass
 
     def data(self, names: NamesType) -> JSONType:
         """Return the schema data"""
@@ -788,7 +738,7 @@ class EnumSchema(NamedSchema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        return _is_class(py_type, enum.Enum)
+        pass
 
     def __init__(self, py_type: Type[enum.Enum], namespace: Optional[str] = None, options: Option = Option(0)):
         """
@@ -918,8 +868,7 @@ class DataclassSchema(RecordSchema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        return dataclasses.is_dataclass(py_type)
+        pass
 
     def __init__(self, py_type: Type, namespace: Optional[str] = None, options: Option = Option(0)):
         """
@@ -936,18 +885,7 @@ class DataclassSchema(RecordSchema):
 
     def _record_field(self, py_field: dataclasses.Field) -> RecordField:
         """Return an Avro record field object for a given dataclass field"""
-        default = py_field.default
-        if callable(py_field.default_factory):  # type: ignore
-            default = py_field.default_factory()  # type: ignore
-        field_obj = RecordField(
-            py_type=py_field.type,
-            name=py_field.name,
-            namespace=self.namespace_override,
-            default=default,
-            options=self.options,
-        )
-
-        return field_obj
+        pass
 
 
 class PydanticSchema(RecordSchema):
@@ -956,8 +894,7 @@ class PydanticSchema(RecordSchema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        return hasattr(py_type, "__pydantic_private__")
+        pass
 
     def __init__(self, py_type: Type[pydantic.BaseModel], namespace: Optional[str] = None, options: Option = Option(0)):
         """
@@ -975,18 +912,7 @@ class PydanticSchema(RecordSchema):
 
     def _record_field(self, name: str, py_field: pydantic.fields.FieldInfo) -> RecordField:
         """Return an Avro record field object for a given Pydantic model field"""
-        default = dataclasses.MISSING if py_field.is_required() else py_field.get_default(call_default_factory=True)
-        py_type = self._annotation(name)
-        record_name = py_field.alias if Option.USE_FIELD_ALIAS in self.options and py_field.alias else name
-        field_obj = RecordField(
-            py_type=py_type,
-            name=record_name,
-            namespace=self.namespace_override,
-            default=default,
-            docs=py_field.description or "",
-            options=self.options,
-        )
-        return field_obj
+        pass
 
     def make_default(self, py_default: pydantic.BaseModel) -> JSONObj:
         """Return an Avro schema compliant default value for a given Python value"""
@@ -1011,17 +937,7 @@ class PlainClassSchema(RecordSchema):
     @classmethod
     def handles_type(cls, py_type: Type) -> bool:
         """Whether this schema class can represent a given Python class"""
-        py_type = _type_from_annotated(py_type)
-        return (
-            # Dataclasses are handled above
-            not dataclasses.is_dataclass(py_type)
-            # Pydantic models are handled above
-            and not hasattr(py_type, "__pydantic_private__")
-            # If we are subclassing a string, used the "named string" approach
-            and (inspect.isclass(py_type) and not issubclass(py_type, str))
-            # Any other class with __init__ with typed args
-            and bool(get_type_hints(py_type.__init__))
-        )
+        pass
 
     def __init__(self, py_type: Type, namespace: Optional[str] = None, options: Option = Option(0)):
         """
@@ -1039,15 +955,7 @@ class PlainClassSchema(RecordSchema):
 
     def _record_field(self, py_field: inspect.Parameter) -> RecordField:
         """Return an Avro record field object for a given Python instance attribute"""
-        default = py_field.default if py_field.default != inspect.Parameter.empty else dataclasses.MISSING
-        field_obj = RecordField(
-            py_type=py_field.annotation,
-            name=py_field.name,
-            namespace=self.namespace_override,
-            default=default,
-            options=self.options,
-        )
-        return field_obj
+        pass
 
 
 def _doc_for_class(py_type: Type) -> str:
@@ -1063,18 +971,12 @@ def _doc_for_class(py_type: Type) -> str:
 
 def _is_dict_str_any(py_type: Type) -> bool:
     """Return whether a given type is ``Dict[str, Any]``"""
-    origin = get_origin(py_type)
-    return inspect.isclass(origin) and issubclass(origin, dict) and get_args(py_type) == (str, Any)
+    pass
 
 
 def _is_list_dict_str_any(py_type: Type) -> bool:
     """Return whether a given type is ``List[Dict[str, Any]]``"""
-    origin = get_origin(py_type)
-    args = get_args(py_type)
-    if args:
-        return inspect.isclass(origin) and issubclass(origin, list) and _is_dict_str_any(args[0])
-    else:
-        return False
+    pass
 
 
 def _is_class(py_type: Any, of_types: Union[Type, Tuple[Type, ...]], include_subclasses: bool = True) -> bool:
